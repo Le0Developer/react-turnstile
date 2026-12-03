@@ -68,6 +68,16 @@ function Component() {
 }
 ```
 
+### Turnstile in China
+
+For [Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/) widgets, pass `region="china"` to load `api.js` from `challenges.cloudflare-cn.com` instead of `challenges.cloudflare.com`.
+
+```jsx
+<Turnstile sitekey="<YOUR-CHINA-SITE-KEY>" region="china" />
+```
+
+Turnstile loads a single script per page, so `region` applies on initial script load and must match the widget's configured region (a mismatch triggers error `400021`). Validate tokens on the server using `https://challenges.cloudflare-cn.com/turnstile/v0/siteverify` from a backend with a Mainland China source IP address.
+
 ## Documentation
 
 Turnstile takes the following arguments:
@@ -75,6 +85,7 @@ Turnstile takes the following arguments:
 | name              | type    | description                                          |
 | ----------------- | ------- | ---------------------------------------------------- |
 | sitekey           | string  | sitekey of your website (REQUIRED)                   |
+| region            | string  | one of "world" (default), "china"                    |
 | action            | string  | -                                                    |
 | cData             | string  | -                                                    |
 | theme             | string  | one of "light", "dark", "auto"                       |
