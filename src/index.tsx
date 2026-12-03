@@ -10,7 +10,7 @@ const globalNamespace = (
 ) as any;
 let turnstileState =
   typeof globalNamespace.turnstile !== "undefined" ? "ready" : "unloaded";
-let ensureTurnstile: () => Promise<any>;
+let ensureTurnstile: (region?: TurnstileRegion) => Promise<any>;
 
 // Functions responsible for loading the turnstile api, while also making sure
 // to only load it once
@@ -26,8 +26,10 @@ const turnstileLoadPromise = new Promise((resolve, reject) => {
 {
   const TURNSTILE_LOAD_FUNCTION = "cf__reactTurnstileOnLoad";
   const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  const TURNSTILE_CHINA_SRC =
+    "https://challenges.cloudflare-cn.com/turnstile/v0/api.js";
 
-  ensureTurnstile = () => {
+  ensureTurnstile = (region: TurnstileRegion = "world") => {
     if (turnstileState === "unloaded") {
       turnstileState = "loading";
       globalNamespace[TURNSTILE_LOAD_FUNCTION] = () => {
@@ -35,7 +37,8 @@ const turnstileLoadPromise = new Promise((resolve, reject) => {
         turnstileState = "ready";
         delete globalNamespace[TURNSTILE_LOAD_FUNCTION];
       };
-      const url = `${TURNSTILE_SRC}?onload=${TURNSTILE_LOAD_FUNCTION}&render=explicit`;
+      const src = region === "china" ? TURNSTILE_CHINA_SRC : TURNSTILE_SRC;
+      const url = `${src}?onload=${TURNSTILE_LOAD_FUNCTION}&render=explicit`;
       const script = document.createElement("script");
       script.src = url;
       script.async = true;
@@ -54,6 +57,7 @@ export function Turnstile({
   className,
   style: customStyle,
   sitekey,
+  region,
   action,
   cData,
   theme,
@@ -111,7 +115,7 @@ export function Turnstile({
       // load turnstile
       if (turnstileState !== "ready") {
         try {
-          await ensureTurnstile();
+          await ensureTurnstile(region);
         } catch (e) {
           inplaceState.onError?.(e);
           return;
@@ -207,8 +211,11 @@ export function Turnstile({
 
 export default Turnstile;
 
+export type TurnstileRegion = "world" | "china";
+
 export interface TurnstileProps extends TurnstileCallbacks {
   sitekey: string;
+  region?: TurnstileRegion;
   action?: string;
   cData?: string;
   theme?: "light" | "dark" | "auto";
